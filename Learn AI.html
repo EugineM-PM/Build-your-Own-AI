@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI LLM Master Tutorial Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #f3f0ec;
+      --color-surface-offset-2: #edeae5;
+      --color-surface-dynamic: #e6e4df;
+      --color-divider: #dcd9d5;
+      --color-border: #d4d1ca;
+      --color-text: #28251d;
+      --color-text-muted: #66645f;
+      --color-text-faint: #9f9d97;
+      --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-active: #0f3638;
+      --color-primary-highlight: #cedcd8;
+      --color-success: #437a22;
+      --color-success-highlight: #d4dfcc;
+      --color-warning: #964219;
+      --color-warning-highlight: #ddcfc6;
+      --color-error: #a12c7b;
+      --color-error-highlight: #e0ced7;
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --shadow-sm: 0 1px 2px rgba(26, 28, 29, 0.06);
+      --shadow-md: 0 10px 30px rgba(26, 28, 29, 0.08);
+      --shadow-lg: 0 20px 50px rgba(26, 28, 29, 0.12);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --content: 1200px;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1c1b19;
+      --color-surface-2: #201f1d;
+      --color-surface-offset: #1d1c1a;
+      --color-surface-offset-2: #22211f;
+      --color-surface-dynamic: #2d2c2a;
+      --color-divider: #262523;
+      --color-border: #393836;
+      --color-text: #ede9df;
+      --color-text-muted: #b8b4aa;
+      --color-text-faint: #7f7b73;
+      --color-text-inverse: #1e1c18;
+      --color-primary: #4f98a3;
+      --color-primary-hover: #67aab4;
+      --color-primary-active: #1a626b;
+      --color-primary-highlight: #27373a;
+      --color-success: #7db056;
+      --color-success-highlight: #2e3c28;
+      --color-warning: #d48a5f;
+      --color-warning-highlight: #46352d;
+      --color-error: #d87cb6;
+      --color-error-highlight: #4b3342;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.25);
+      --shadow-lg: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    * , *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top left, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 28%),
+        linear-gradient(180deg, var(--color-bg), var(--color-surface-offset));
+    }
+    h1, h2, h3 { line-height: 1.08; margin: 0; }
+    p { margin: 0; color: var(--color-text-muted); }
+    button, input, textarea, select { font: inherit; }
+    button {
+      border: none;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    .app {
+      max-width: var(--content);
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: auto;
+    }
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+      z-index: 200;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-4) 0;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      margin-bottom: var(--space-6);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+    }
+    .brand svg {
+      width: 36px;
+      height: 36px;
+      color: var(--color-primary);
+      flex: 0 0 auto;
+    }
+    .brand-text strong {
+      display: block;
+      font-size: var(--text-sm);
+      letter-spacing: 0.02em;
+    }
+    .brand-text span {
+      display: block;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .icon-btn, .ghost-btn, .primary-btn, .secondary-btn {
+      min-height: 44px;
+      border-radius: var(--radius-full);
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 44px;
+      padding: 0;
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+    .ghost-btn, .secondary-btn {
+      background: var(--color-surface);
+      border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+      color: var(--color-text);
+      box-shadow: var(--shadow-sm);
+    }
+    .primary-btn {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      box-shadow: var(--shadow-md);
+    }
+    .primary-btn:hover { background: var(--color-primary-hover); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: var(--space-6);
+      align-items: stretch;
+      margin-bottom: var(--space-6);
+    }
+    .hero-panel, .status-panel, .module-card, .lesson-card, .quiz-card, .lab-card, .roadmap-card, .glossary-card {
+      background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+    .hero-panel {
+      padding: clamp(24px, 3vw, 40px);
+      display: grid;
+      gap: var(--space-5);
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)) 0%, var(--color-surface) 55%),
+        var(--color-surface);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-full);
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      width: fit-content;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      max-width: 13ch;
+    }
+    .hero-copy {
+      max-width: 62ch;
+      color: var(--color-text-muted);
+    }
+    .hero-actions, .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .pill {
+      padding: 10px 14px;
+      border-radius: var(--radius-full);
+      background: color-mix(in srgb, var(--color-text) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+    .status-panel {
+      padding: var(--space-5);
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      align-items: flex-start;
+    }
+    .panel-title h2, .section-title h2 {
+      font-size: var(--text-lg);
+    }
+    .progress-ring-wrap {
+      display: grid;
+      place-items: center;
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      min-height: 220px;
+    }
+    .progress-ring {
+      width: 156px;
+      height: 156px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--color-primary) calc(var(--progress, 0) * 1%), color-mix(in srgb, var(--color-text) 8%, transparent) 0);
+    }
+    .progress-ring::before {
+      content: "";
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      position: absolute;
+    }
+    .progress-ring-content {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+    }
+    .progress-ring-content strong {
+      display: block;
+      font-size: var(--text-xl);
+    }
+    .progress-list {
+      display: grid;
+      gap: 10px;
+    }
+    .progress-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+      font-size: var(--text-sm);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge.locked { background: color-mix(in srgb, var(--color-warning) 16%, transparent); color: var(--color-warning); }
+    .badge.open { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
+    .badge.done { background: color-mix(in srgb, var(--color-success) 18%, transparent); color: var(--color-success); }
+    .layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 100px;
+      display: grid;
+      gap: var(--space-4);
+    }
+    .roadmap-card, .glossary-card {
+      padding: var(--space-5);
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .roadmap-list {
+      display: grid;
+      gap: 10px;
+      margin-top: var(--space-4);
+    }
+    .roadmap-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      color: var(--color-text);
+      min-height: 56px;
+    }
+    .roadmap-btn.active {
+      background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+      border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    }
+    .roadmap-btn small {
+      display: block;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .mini-glossary {
+      display: grid;
+      gap: 12px;
+      margin-top: var(--space-4);
+    }
+    .mini-glossary div {
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    }
+    .content {
+      display: grid;
+      gap: var(--space-6);
+    }
+    .module-card {
+      padding: var(--space-6);
+      display: none;
+      gap: var(--space-5);
+    }
+    .module-card.active { display: grid; }
+    .module-head {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      align-items: start;
+      flex-wrap: wrap;
+    }
+    .module-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .module-number {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+    .module-card h2 {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      margin-top: 8px;
+      margin-bottom: 10px;
+      max-width: 16ch;
+    }
+    .module-intro {
+      max-width: 70ch;
+      color: var(--color-text-muted);
+    }
+    .module-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-5);
+    }
+    .lesson-card, .quiz-card, .lab-card {
+      padding: var(--space-5);
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+      background: var(--color-surface-2);
+    }
+    .lesson-steps {
+      display: grid;
+      gap: 12px;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    }
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+      color: var(--color-primary);
+      font-weight: 800;
+      font-size: var(--text-sm);
+    }
+    .step-item strong, .concept-grid strong, .quiz-option strong, .lab-card strong {
+      color: var(--color-text);
+    }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .concept-grid article {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    }
+    .concept-grid p { font-size: var(--text-sm); margin-top: 6px; }
+    .quiz-question {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+      color: var(--color-text);
+      font-weight: 600;
+    }
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+    }
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      min-height: 52px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      color: var(--color-text);
+    }
+    .quiz-option.correct {
+      background: color-mix(in srgb, var(--color-success) 18%, var(--color-surface-offset));
+      border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+    }
+    .quiz-option.wrong {
+      background: color-mix(in srgb, var(--color-error) 14%, var(--color-surface-offset));
+      border-color: color-mix(in srgb, var(--color-error) 42%, transparent);
+    }
+    .quiz-feedback {
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px dashed color-mix(in srgb, var(--color-text) 10%, transparent);
+      display: grid;
+      align-items: center;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+    .quiz-feedback.success {
+      background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-offset));
+      border-style: solid;
+      color: var(--color-success);
+    }
+    .quiz-feedback.error {
+      background: color-mix(in srgb, var(--color-error) 12%, var(--color-surface-offset));
+      border-style: solid;
+      color: var(--color-error);
+    }
+    .lab-visual {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, var(--color-surface-offset), var(--color-surface));
+      border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+      overflow: hidden;
+    }
+    .pipeline {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }
+    .pipe-node {
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-2);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+      position: relative;
+    }
+    .pipe-node + .pipe-node::before {
+      content: "↓";
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--color-primary);
+      font-weight: 800;
+    }
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-offset);
+      border: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    }
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+      color: var(--color-primary);
+      margin-top: 2px;
+    }
+    .module-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: var(--space-2);
+      border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+    .gate-note {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+    .footer-note {
+      text-align: center;
+      padding: var(--space-8) 0 var(--space-12);
+      color: var(--color-text-faint);
+      font-size: var(--text-sm);
+    }
+
+    @media (max-width: 1024px) {
+      .hero, .layout, .module-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 14px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .toolbar { width: 100%; justify-content: flex-start; }
+      .module-card, .hero-panel, .status-panel, .roadmap-card, .glossary-card, .lesson-card, .quiz-card, .lab-card { padding: 18px; }
+      .concept-grid { grid-template-columns: 1fr; }
+      .hero h1, .module-card h2 { max-width: none; }
+      .module-controls { flex-direction: column; align-items: stretch; }
+      .module-controls button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="AI LLM tutorial simulator brand">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+          <rect x="8" y="10" width="20" height="20" rx="6"></rect>
+          <rect x="36" y="10" width="20" height="20" rx="6"></rect>
+          <rect x="22" y="34" width="20" height="20" rx="6"></rect>
+          <path d="M28 20h8M32 30v4M24 34l-6-4M40 34l6-4"></path>
+        </svg>
+        <div class="brand-text">
+          <strong>AI / LLM Build Lab</strong>
+          <span>Master tutorial simulator with tests and gated progression</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="ghost-btn" id="startTourBtn">Start guided path</button>
+        <button class="secondary-btn" id="resetBtn">Reset progress</button>
+        <button class="icon-btn" data-theme-toggle aria-label="Toggle theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <article class="hero-panel">
+          <div class="eyebrow">Step-by-step AI learning map</div>
+          <div>
+            <h1 id="hero-title">Learn how an AI / LLM is built, one idea at a time.</h1>
+          </div>
+          <p class="hero-copy">This simulator turns the big topic into a guided path: data, tokens, embeddings, transformers, training, fine-tuning, alignment, inference, RAG, evaluation, and deployment. Each topic opens only after you pass a small checkpoint, so the flow feels like a real mastery path.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" id="resumeBtn">Resume learning</button>
+            <button class="secondary-btn" id="openFirstBtn">Open first topic</button>
+          </div>
+          <div class="hero-stats" aria-label="Course stats">
+            <div class="pill">10 topics</div>
+            <div class="pill">Micro-tests before unlocking</div>
+            <div class="pill">Visual build pipeline</div>
+            <div class="pill">HTML only, no backend</div>
+          </div>
+        </article>
+
+        <aside class="status-panel" aria-labelledby="status-title">
+          <div class="panel-title">
+            <div>
+              <h2 id="status-title">Your progress</h2>
+              <p>Unlock each lesson by answering the quiz correctly.</p>
+            </div>
+            <span class="badge open" id="statusBadge">Learning</span>
+          </div>
+          <div class="progress-ring-wrap">
+            <div class="progress-ring" id="progressRing" style="--progress: 0;">
+              <div class="progress-ring-content">
+                <strong id="progressPercent">0%</strong>
+                <span id="progressCaption">0 / 10 topics</span>
+              </div>
+            </div>
+          </div>
+          <div class="progress-list" id="progressList"></div>
+        </aside>
+      </section>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <section class="roadmap-card" aria-labelledby="roadmap-title">
+            <div class="section-title">
+              <div>
+                <h2 id="roadmap-title">Roadmap</h2>
+                <p>Move through the build path in order.</p>
+              </div>
+            </div>
+            <div class="roadmap-list" id="roadmapList"></div>
+          </section>
+
+          <section class="glossary-card" aria-labelledby="glossary-title">
+            <div class="section-title">
+              <div>
+                <h2 id="glossary-title">Quick glossary</h2>
+                <p>Keep these core words in mind while learning.</p>
+              </div>
+            </div>
+            <div class="mini-glossary">
+              <div><strong>Token</strong><p>The small pieces of text a model actually reads.</p></div>
+              <div><strong>Embedding</strong><p>A numeric representation that captures meaning.</p></div>
+              <div><strong>Transformer</strong><p>The architecture that powers most modern LLMs.</p></div>
+              <div><strong>Inference</strong><p>The stage where a trained model generates output.</p></div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="content" id="moduleContainer" aria-live="polite"></section>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      A classroom-friendly simulator for understanding how AI systems are built from raw data to real-world use.
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const modules = [
+        {
+          id: 0,
+          title: 'What AI, ML, and LLM mean',
+          duration: '8 min',
+          level: 'Foundation',
+          intro: 'Before building anything, you need the map. AI is the broad field, machine learning is one way of building AI, and an LLM is a language model trained to predict text patterns at scale.',
+          steps: [
+            { title: 'Start with the big umbrella', body: 'Artificial Intelligence means systems designed to do tasks that look intelligent, like understanding language, spotting patterns, or making predictions.' },
+            { title: 'Narrow it to machine learning', body: 'Machine learning means the system learns patterns from examples instead of being programmed with every rule by hand.' },
+            { title: 'Zoom into LLMs', body: 'A Large Language Model is a machine-learning model trained on huge amounts of text so it can predict the next token and generate language.' },
+            { title: 'See the practical chain', body: 'AI is the field, ML is the method, deep learning is a powerful ML approach, and LLMs are a deep-learning system built for language.' }
+          ],
+          concepts: [
+            { term: 'AI', text: 'The broad goal: make systems act intelligently.' },
+            { term: 'ML', text: 'Learn from data instead of manual rules.' },
+            { term: 'Deep learning', text: 'Use layered neural networks for complex pattern learning.' },
+            { term: 'LLM', text: 'A language model trained at very large scale.' }
+          ],
+          lab: ['Human knowledge', 'Training examples', 'Pattern learning', 'Language generation'],
+          checks: [
+            'You can explain the difference between AI, ML, and LLM in one sentence each.',
+            'You understand that LLMs do not start with human-like understanding; they learn patterns from data.',
+            'You know LLMs are a part of AI, not all of AI.'
+          ],
+          quiz: {
+            question: 'Which option best describes the relationship between AI, ML, and LLMs?',
+            options: [
+              'AI is one type of LLM, and ML is the same as prompting.',
+              'AI is the broad field, ML is a way to build AI, and LLMs are a language-focused ML model.',
+              'ML only works for images, while LLMs are not machine learning.',
+              'LLMs are rule-based chatbots with no training data.'
+            ],
+            answer: 1,
+            explain: 'Correct. AI is the largest umbrella, ML is a learning-based approach within it, and LLMs are large language models built using deep learning.'
+          }
+        },
+        {
+          id: 1,
+          title: 'Data collection and cleaning',
+          duration: '10 min',
+          level: 'Foundation',
+          intro: 'Models are shaped by their data. Before training begins, teams collect large text datasets, remove harmful or low-quality content, deduplicate repeated data, and format everything into usable training examples.',
+          steps: [
+            { title: 'Gather large text sources', body: 'Books, websites, code, documentation, and conversations can all become part of the training mixture.' },
+            { title: 'Filter bad quality', body: 'Teams remove spam, broken text, duplicated records, offensive material, and documents that do not help the model learn useful patterns.' },
+            { title: 'Normalize and structure', body: 'Text is cleaned into consistent encodings and formats so the training system can read it reliably.' },
+            { title: 'Balance the mixture', body: 'A good dataset is not just large; it also needs diversity, quality, and enough examples of useful language behaviors.' }
+          ],
+          concepts: [
+            { term: 'Corpus', text: 'The full collection of training text.' },
+            { term: 'Deduplication', text: 'Removing repeated copies so the model does not overfit common text.' },
+            { term: 'Filtering', text: 'Keeping useful examples and dropping noisy ones.' },
+            { term: 'Data mixture', text: 'The ratio of different source types used in training.' }
+          ],
+          lab: ['Raw web crawl', 'Filtering', 'Deduplication', 'Structured training text'],
+          checks: [
+            'You understand why more data is not always better if the quality is poor.',
+            'You know repeated or toxic data can damage model quality.',
+            'You can explain why balanced data mixtures matter.'
+          ],
+          quiz: {
+            question: 'Why is data cleaning important before training an LLM?',
+            options: [
+              'Because models only work on perfectly written grammar.',
+              'Because clean, filtered, and diverse data improves what patterns the model learns.',
+              'Because cleaning makes training unnecessary.',
+              'Because data cleaning turns text directly into embeddings without a model.'
+            ],
+            answer: 1,
+            explain: 'Correct. The model learns from the dataset it sees, so noisy, duplicated, or harmful text can reduce quality and reliability.'
+          }
+        },
+        {
+          id: 2,
+          title: 'Tokenization and vocabulary',
+          duration: '9 min',
+          level: 'Foundation',
+          intro: 'Computers do not read words like people do. An LLM first breaks text into smaller pieces called tokens, and each token maps to an ID from a learned vocabulary.',
+          steps: [
+            { title: 'Break text into tokens', body: 'A token might be a whole word, part of a word, punctuation, or even a space pattern depending on the tokenizer.' },
+            { title: 'Map tokens to numbers', body: 'Every token gets an integer ID so the model can process it numerically.' },
+            { title: 'Handle unseen words smartly', body: 'Subword tokenization helps models represent rare words by splitting them into smaller reusable parts.' },
+            { title: 'Respect token limits', body: 'Every model has a context window, which limits how many tokens it can process at one time.' }
+          ],
+          concepts: [
+            { term: 'Tokenizer', text: 'The tool that splits text into model-readable units.' },
+            { term: 'Vocabulary', text: 'The list of tokens the model knows.' },
+            { term: 'Context window', text: 'The maximum amount of token input the model can handle at once.' },
+            { term: 'Subword units', text: 'Smaller text parts that help represent rare words efficiently.' }
+          ],
+          lab: ['Sentence', 'Token split', 'Token IDs', 'Model input sequence'],
+          checks: [
+            'You know a token is not always equal to a full word.',
+            'You understand that text must become token IDs before model processing.',
+            'You know context windows limit how much text fits at once.'
+          ],
+          quiz: {
+            question: 'What is the main purpose of tokenization in an LLM pipeline?',
+            options: [
+              'To translate the answer into any human language automatically.',
+              'To split text into smaller units and map them into IDs the model can process.',
+              'To remove all punctuation so the model trains faster.',
+              'To convert embeddings back into raw internet pages.'
+            ],
+            answer: 1,
+            explain: 'Correct. Tokenization is the bridge from human text into model-readable numeric input.'
+          }
+        },
+        {
+          id: 3,
+          title: 'Embeddings and meaning space',
+          duration: '10 min',
+          level: 'Core concept',
+          intro: 'Once tokens become numbers, the model turns them into dense vectors called embeddings. These vectors place similar meanings closer together in a mathematical space.',
+          steps: [
+            { title: 'Move from IDs to vectors', body: 'A token ID alone has no meaning. An embedding layer transforms it into a learned vector representation.' },
+            { title: 'Capture similarity', body: 'Words or phrases used in similar contexts tend to develop embeddings that sit near each other in vector space.' },
+            { title: 'Support downstream reasoning', body: 'These representations give later transformer layers richer signals than raw IDs.' },
+            { title: 'Reuse embeddings in applications', body: 'Outside the model, embeddings also power semantic search, clustering, and RAG retrieval.' }
+          ],
+          concepts: [
+            { term: 'Vector', text: 'An ordered list of numbers representing a concept.' },
+            { term: 'Embedding space', text: 'A geometry where semantic similarity becomes measurable.' },
+            { term: 'Cosine similarity', text: 'A common way to compare how close two vectors are.' },
+            { term: 'Semantic search', text: 'Finding meaning-based matches instead of keyword-only matches.' }
+          ],
+          lab: ['Token IDs', 'Embedding layer', 'Vector space', 'Meaning similarity'],
+          checks: [
+            'You understand that embeddings represent meaning as numbers.',
+            'You know similar concepts can become close vectors.',
+            'You see why embeddings are useful beyond chatbot generation.'
+          ],
+          quiz: {
+            question: 'Why are embeddings useful in AI systems?',
+            options: [
+              'They let computers compare meaning mathematically.',
+              'They replace the need for data cleaning.',
+              'They guarantee the model is always correct.',
+              'They make tokenization unnecessary.'
+            ],
+            answer: 0,
+            explain: 'Correct. Embeddings convert language into vectors so machines can compare, group, and retrieve by meaning.'
+          }
+        },
+        {
+          id: 4,
+          title: 'Transformers and attention',
+          duration: '12 min',
+          level: 'Core concept',
+          intro: 'The transformer is the main architecture behind modern LLMs. Its key idea is attention: for each token, the model learns which other tokens matter most when building context.',
+          steps: [
+            { title: 'Read tokens in relation to one another', body: 'Instead of processing one word at a time with limited memory, attention lets the model connect each token to many others.' },
+            { title: 'Assign importance', body: 'Attention scores estimate how strongly one token should attend to others while building its internal representation.' },
+            { title: 'Use many heads', body: 'Multi-head attention allows different patterns to be learned in parallel, such as syntax, reference, topic, or long-range structure.' },
+            { title: 'Stack many layers', body: 'A large transformer has many repeated layers so representations become richer and more abstract with depth.' }
+          ],
+          concepts: [
+            { term: 'Attention', text: 'A mechanism for weighting relationships between tokens.' },
+            { term: 'Self-attention', text: 'Each token attends to other tokens in the same sequence.' },
+            { term: 'Head', text: 'A parallel attention pathway that may specialize in a different pattern.' },
+            { term: 'Layer stack', text: 'Repeated transformer blocks that build deeper representations.' }
+          ],
+          lab: ['Input tokens', 'Attention links', 'Layered processing', 'Context-rich representation'],
+          checks: [
+            'You can explain attention as selective focus between tokens.',
+            'You understand why transformers handle context better than simpler sequence methods.',
+            'You know multiple layers and heads help capture richer patterns.'
+          ],
+          quiz: {
+            question: 'What does attention help a transformer do?',
+            options: [
+              'Ignore all previous tokens so generation stays random.',
+              'Decide which other tokens matter when interpreting the current token.',
+              'Compress the entire dataset into one sentence.',
+              'Replace embeddings with grammar rules.'
+            ],
+            answer: 1,
+            explain: 'Correct. Attention is about learning which parts of the sequence are most relevant to each token.'
+          }
+        },
+        {
+          id: 5,
+          title: 'Pretraining at scale',
+          duration: '11 min',
+          level: 'Build phase',
+          intro: 'Pretraining is the stage where the model sees huge text corpora and learns general language structure by predicting likely next tokens again and again over massive compute runs.',
+          steps: [
+            { title: 'Set the objective', body: 'A common language-modeling objective is next-token prediction: given previous tokens, guess the next one.' },
+            { title: 'Run on giant compute', body: 'Training uses accelerators such as GPUs or TPUs because the model, data, and math are extremely large.' },
+            { title: 'Update the weights', body: 'The model makes predictions, compares them to correct tokens, computes loss, and adjusts parameters through backpropagation.' },
+            { title: 'Repeat at enormous scale', body: 'Over many steps, the system gradually learns syntax, facts, style patterns, code structure, and broad language regularities.' }
+          ],
+          concepts: [
+            { term: 'Weights', text: 'The learned parameters inside the network.' },
+            { term: 'Loss', text: 'A number representing how wrong the prediction was.' },
+            { term: 'Backpropagation', text: 'The method used to update weights based on error.' },
+            { term: 'Compute budget', text: 'The hardware and time needed to train the model.' }
+          ],
+          lab: ['Input tokens', 'Prediction', 'Loss', 'Weight update'],
+          checks: [
+            'You understand that pretraining is repeated prediction, not memorizing a script line by line.',
+            'You know training adjusts weights over time using error signals.',
+            'You know large models need huge compute and data resources.'
+          ],
+          quiz: {
+            question: 'What is the core learning loop during pretraining?',
+            options: [
+              'The model predicts a token, measures error, and updates weights repeatedly.',
+              'The model copies the internet into memory without any optimization.',
+              'The model waits for user prompts and learns only after deployment.',
+              'The model builds a database instead of learning parameters.'
+            ],
+            answer: 0,
+            explain: 'Correct. Prediction, loss calculation, and weight updates form the heart of pretraining.'
+          }
+        },
+        {
+          id: 6,
+          title: 'Fine-tuning and instruction following',
+          duration: '9 min',
+          level: 'Build phase',
+          intro: 'A pretrained model knows a lot of language patterns, but it may not follow helpful instructions well. Fine-tuning teaches it to answer in better formats and styles for real user tasks.',
+          steps: [
+            { title: 'Start from the base model', body: 'Fine-tuning does not usually begin from scratch. It starts from the pretrained weights.' },
+            { title: 'Use task-style examples', body: 'The model sees prompts paired with better target responses, such as question-answer, summarization, or classification formats.' },
+            { title: 'Teach instruction behavior', body: 'Instruction tuning helps the model respond more helpfully, more clearly, and in a structured way.' },
+            { title: 'Adapt to domains', body: 'Special fine-tuning can focus on medicine, law, customer support, coding, or educational tasks.' }
+          ],
+          concepts: [
+            { term: 'Instruction tuning', text: 'Training the model on prompt-response examples.' },
+            { term: 'Supervised fine-tuning', text: 'Using labeled outputs to shape better behavior.' },
+            { term: 'Domain adaptation', text: 'Specializing the model for a narrower field.' },
+            { term: 'Base model', text: 'The general pretrained model before extra tuning.' }
+          ],
+          lab: ['Base model', 'Instruction dataset', 'Response shaping', 'Helpful assistant behavior'],
+          checks: [
+            'You know fine-tuning builds on pretraining instead of replacing it.',
+            'You understand why a raw pretrained model may still answer poorly.',
+            'You know fine-tuning can specialize style, format, and domain.'
+          ],
+          quiz: {
+            question: 'Why is fine-tuning useful after pretraining?',
+            options: [
+              'It gives the model more structured behavior for tasks and instructions.',
+              'It removes the need for tokens and embeddings.',
+              'It converts the transformer into a search engine.',
+              'It guarantees zero hallucinations in every answer.'
+            ],
+            answer: 0,
+            explain: 'Correct. Fine-tuning shapes the model into a more useful assistant for targeted tasks and response styles.'
+          }
+        },
+        {
+          id: 7,
+          title: 'Alignment, safety, and evaluation',
+          duration: '10 min',
+          level: 'Quality phase',
+          intro: 'A powerful model is not enough. Teams also align model behavior with human preferences, test it for safety, and evaluate quality so the system becomes more reliable and usable.',
+          steps: [
+            { title: 'Measure helpfulness and harmlessness', body: 'Evaluation checks whether answers are accurate, safe, relevant, and aligned with intended use.' },
+            { title: 'Use human feedback', body: 'Human reviewers compare outputs and help signal which responses are better, safer, or clearer.' },
+            { title: 'Stress test the model', body: 'Red teaming probes failures, edge cases, jailbreaks, bias risks, and harmful outputs.' },
+            { title: 'Iterate on policy and behavior', body: 'Alignment is an ongoing process of tuning, feedback, policy design, and monitoring.' }
+          ],
+          concepts: [
+            { term: 'Alignment', text: 'Shaping behavior toward human goals and safer outputs.' },
+            { term: 'Evaluation', text: 'Measuring quality using tests and benchmarks.' },
+            { term: 'Red teaming', text: 'Actively trying to find failures and unsafe behaviors.' },
+            { term: 'Human preference data', text: 'Comparisons or ratings showing which answers people prefer.' }
+          ],
+          lab: ['Model output', 'Human review', 'Safety checks', 'Improved behavior'],
+          checks: [
+            'You understand that capability and safety are not the same thing.',
+            'You know human feedback can help shape assistant-like behavior.',
+            'You know evaluation must continue after the model is built.'
+          ],
+          quiz: {
+            question: 'What is alignment trying to improve?',
+            options: [
+              'Only the speed of the internet connection.',
+              'How well the model’s behavior matches helpful, safe, and intended use.',
+              'The font style of the user interface.',
+              'The number of tokens in the tokenizer vocabulary only.'
+            ],
+            answer: 1,
+            explain: 'Correct. Alignment focuses on making outputs more useful, safe, and closer to human expectations.'
+          }
+        },
+        {
+          id: 8,
+          title: 'Inference, prompting, and RAG',
+          duration: '12 min',
+          level: 'Application phase',
+          intro: 'Once trained, the model runs in inference mode. Here users provide prompts, the model predicts output tokens, and external tools like RAG can inject fresh supporting information.',
+          steps: [
+            { title: 'Prompt goes in', body: 'At inference time, the model processes the input prompt and current context window.' },
+            { title: 'Generation begins', body: 'The model predicts one next token at a time until it completes the response or hits a stop condition.' },
+            { title: 'Use system and task instructions', body: 'Prompt design can steer style, constraints, format, and task behavior.' },
+            { title: 'Add RAG when needed', body: 'Retrieval-Augmented Generation fetches relevant documents first, then feeds them into the prompt so answers can be grounded in external knowledge.' }
+          ],
+          concepts: [
+            { term: 'Inference', text: 'Using the trained model to produce outputs.' },
+            { term: 'Prompting', text: 'Structuring input to guide the model.' },
+            { term: 'RAG', text: 'Retrieving relevant context before generation.' },
+            { term: 'Grounding', text: 'Anchoring answers in external evidence or documents.' }
+          ],
+          lab: ['User query', 'Retriever', 'Context injection', 'Generated answer'],
+          checks: [
+            'You know inference is the usage stage, not the training stage.',
+            'You understand prompts steer outputs but do not rewrite the model weights.',
+            'You know RAG helps with fresh or specific knowledge grounding.'
+          ],
+          quiz: {
+            question: 'What is the main job of RAG in an AI application?',
+            options: [
+              'To replace the model with a spreadsheet.',
+              'To retrieve relevant external information and add it into generation context.',
+              'To increase GPU temperature during training.',
+              'To shrink the tokenizer vocabulary.'
+            ],
+            answer: 1,
+            explain: 'Correct. RAG brings in relevant context so the generated answer can be better grounded.'
+          }
+        },
+        {
+          id: 9,
+          title: 'Deployment and real-world systems',
+          duration: '10 min',
+          level: 'Application phase',
+          intro: 'A real AI product needs more than a trained model. Teams deploy APIs, add guardrails, monitor usage, control latency and cost, and keep evaluating performance in production.',
+          steps: [
+            { title: 'Wrap the model in a product system', body: 'Applications add interfaces, APIs, authentication, routing, and logging around the model.' },
+            { title: 'Manage speed and cost', body: 'Inference has latency and hardware cost, so teams optimize model size, batching, caching, and context length.' },
+            { title: 'Add monitoring', body: 'Production systems track failures, unsafe outputs, prompt attacks, user satisfaction, and drift over time.' },
+            { title: 'Keep improving', body: 'Real deployment is a loop: collect feedback, evaluate, refine prompts, update retrieval, or retrain parts of the system.' }
+          ],
+          concepts: [
+            { term: 'Latency', text: 'How long the system takes to respond.' },
+            { term: 'Monitoring', text: 'Tracking system health, errors, and output quality.' },
+            { term: 'Guardrails', text: 'Rules and controls around model use.' },
+            { term: 'Production loop', text: 'Continuous improvement after launch.' }
+          ],
+          lab: ['Trained model', 'API layer', 'Safety + monitoring', 'User-facing product'],
+          checks: [
+            'You understand a model alone is not a full product.',
+            'You know latency, cost, and safety matter during deployment.',
+            'You see deployment as an ongoing improvement loop.'
+          ],
+          quiz: {
+            question: 'What is a key challenge after an LLM is deployed?',
+            options: [
+              'There is nothing left to manage after launch.',
+              'Teams must monitor quality, safety, latency, and user experience over time.',
+              'The model stops needing prompts.',
+              'Tokenization becomes impossible in production.'
+            ],
+            answer: 1,
+            explain: 'Correct. Real systems need continuous monitoring and improvement even after launch.'
+          }
+        }
+      ];
+
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+
+      const state = {
+        current: 0,
+        unlocked: 1,
+        completed: new Set()
+      };
+
+      const els = {
+        moduleContainer: document.getElementById('moduleContainer'),
+        roadmapList: document.getElementById('roadmapList'),
+        progressList: document.getElementById('progressList'),
+        progressRing: document.getElementById('progressRing'),
+        progressPercent: document.getElementById('progressPercent'),
+        progressCaption: document.getElementById('progressCaption'),
+        statusBadge: document.getElementById('statusBadge'),
+        themeToggle: document.querySelector('[data-theme-toggle]'),
+        startTourBtn: document.getElementById('startTourBtn'),
+        resumeBtn: document.getElementById('resumeBtn'),
+        openFirstBtn: document.getElementById('openFirstBtn'),
+        resetBtn: document.getElementById('resetBtn')
+      };
+
+      function renderRoadmap() {
+        els.roadmapList.innerHTML = modules.map((m, index) => {
+          const locked = index >= state.unlocked;
+          const active = state.current === index;
+          const done = state.completed.has(index);
+          const badge = done ? 'Done' : locked ? 'Locked' : 'Open';
+          return `
+            <button class="roadmap-btn ${active ? 'active' : ''}" data-module-jump="${index}" ${locked ? 'disabled aria-disabled="true"' : ''}>
+              <strong>${index + 1}. ${m.title}</strong>
+              <small>${m.level} · ${m.duration} · ${badge}</small>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function pipelineMarkup(items) {
+        return items.map(item => `<div class="pipe-node"><strong>${item}</strong></div>`).join('');
+      }
+
+      function checklistMarkup(items) {
+        return items.map(item => `
+          <div class="check-item">
+            <span class="check-icon">✓</span>
+            <div>${item}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderModules() {
+        els.moduleContainer.innerHTML = modules.map((m, index) => {
+          const open = state.current === index;
+          const isDone = state.completed.has(index);
+          const nextLocked = !isDone;
+          return `
+            <article class="module-card ${open ? 'active' : ''}" id="module-${index}" aria-labelledby="module-title-${index}">
+              <div class="module-head">
+                <div>
+                  <div class="module-number">Topic ${index + 1}</div>
+                  <h2 id="module-title-${index}">${m.title}</h2>
+                  <p class="module-intro">${m.intro}</p>
+                </div>
+                <div class="module-meta">
+                  <span class="badge ${isDone ? 'done' : 'open'}">${m.level}</span>
+                  <span class="pill">${m.duration}</span>
+                </div>
+              </div>
+
+              <div class="module-grid">
+                <section class="lesson-card">
+                  <div class="section-title">
+                    <div>
+                      <h2>Lesson flow</h2>
+                      <p>Read the concept in a natural build order.</p>
+                    </div>
+                  </div>
+                  <div class="lesson-steps">
+                    ${m.steps.map((step, stepIndex) => `
+                      <div class="step-item">
+                        <div class="step-number">${stepIndex + 1}</div>
+                        <div>
+                          <strong>${step.title}</strong>
+                          <p>${step.body}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="concept-grid">
+                    ${m.concepts.map(concept => `
+                      <article>
+                        <strong>${concept.term}</strong>
+                        <p>${concept.text}</p>
+                      </article>
+                    `).join('')}
+                  </div>
+                </section>
+
+                <div style="display:grid; gap: var(--space-5);">
+                  <section class="lab-card">
+                    <div class="section-title">
+                      <div>
+                        <h2>Mini simulator</h2>
+                        <p>Visualize this topic as a build pipeline.</p>
+                      </div>
+                    </div>
+                    <div class="lab-visual">
+                      <div class="pipeline">${pipelineMarkup(m.lab)}</div>
+                    </div>
+                    <div class="checklist">${checklistMarkup(m.checks)}</div>
+                  </section>
+
+                  <section class="quiz-card" aria-labelledby="quiz-title-${index}">
+                    <div class="section-title">
+                      <div>
+                        <h2 id="quiz-title-${index}">Checkpoint test</h2>
+                        <p>Pass this before moving forward.</p>
+                      </div>
+                    </div>
+                    <div class="quiz-question">${m.quiz.question}</div>
+                    <div class="quiz-options">
+                      ${m.quiz.options.map((option, optionIndex) => `
+                        <button class="quiz-option" data-module="${index}" data-option="${optionIndex}">
+                          <strong>${String.fromCharCode(65 + optionIndex)}.</strong> ${option}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div class="quiz-feedback" id="feedback-${index}">Choose one answer to unlock the next topic.</div>
+                  </section>
+                </div>
+              </div>
+
+              <div class="module-controls">
+                <div class="gate-note">${nextLocked ? 'Next topic stays locked until you pass this checkpoint.' : 'Checkpoint cleared. You can continue to the next topic.'}</div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                  <button class="secondary-btn" data-prev="${index}" ${index === 0 ? 'disabled' : ''}>Previous topic</button>
+                  <button class="primary-btn" data-next="${index}" ${index + 1 >= state.unlocked ? 'disabled' : ''}>Next topic</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function updateProgress() {
+        const done = state.completed.size;
+        const percent = Math.round((done / modules.length) * 100);
+        els.progressRing.style.setProperty('--progress', percent);
+        els.progressPercent.textContent = `${percent}%`;
+        els.progressCaption.textContent = `${done} / ${modules.length} topics`;
+        els.statusBadge.textContent = done === modules.length ? 'Mastered' : done > 0 ? 'In progress' : 'Learning';
+        els.statusBadge.className = `badge ${done === modules.length ? 'done' : 'open'}`;
+        els.progressList.innerHTML = modules.slice(0, 4).map((m, i) => {
+          const label = state.completed.has(i) ? 'Completed' : i < state.unlocked ? 'Available' : 'Locked';
+          return `<div class="progress-item"><span>${m.title}</span><strong>${label}</strong></div>`;
+        }).join('');
+      }
+
+      function openModule(index, smooth = true) {
+        state.current = index;
+        renderRoadmap();
+        renderModules();
+        updateProgress();
+        bindDynamicEvents();
+        const target = document.getElementById(`module-${index}`);
+        if (target && smooth) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function passModule(index) {
+        state.completed.add(index);
+        if (state.unlocked < modules.length && index + 1 === state.unlocked) {
+          state.unlocked = Math.min(modules.length, state.unlocked + 1);
+        }
+        renderRoadmap();
+        renderModules();
+        updateProgress();
+        bindDynamicEvents();
+      }
+
+      function handleQuizAnswer(moduleIndex, optionIndex, button) {
+        const module = modules[moduleIndex];
+        const feedback = document.getElementById(`feedback-${moduleIndex}`);
+        const options = document.querySelectorAll(`.quiz-option[data-module="${moduleIndex}"]`);
+        options.forEach(opt => opt.disabled = true);
+
+        if (optionIndex === module.quiz.answer) {
+          button.classList.add('correct');
+          feedback.textContent = module.quiz.explain;
+          feedback.className = 'quiz-feedback success';
+          passModule(moduleIndex);
+        } else {
+          button.classList.add('wrong');
+          options.forEach(opt => {
+            if (Number(opt.dataset.option) === module.quiz.answer) opt.classList.add('correct');
+          });
+          feedback.textContent = 'Not quite. ' + module.quiz.explain;
+          feedback.className = 'quiz-feedback error';
+          setTimeout(() => openModule(moduleIndex, false), 1400);
+        }
+      }
+
+      function bindDynamicEvents() {
+        document.querySelectorAll('[data-module-jump]').forEach(btn => {
+          btn.addEventListener('click', () => openModule(Number(btn.dataset.moduleJump)));
+        });
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+          btn.addEventListener('click', () => handleQuizAnswer(Number(btn.dataset.module), Number(btn.dataset.option), btn));
+        });
+        document.querySelectorAll('[data-prev]').forEach(btn => {
+          btn.addEventListener('click', () => openModule(Number(btn.dataset.prev) - 1));
+        });
+        document.querySelectorAll('[data-next]').forEach(btn => {
+          btn.addEventListener('click', () => openModule(Number(btn.dataset.next) + 1));
+        });
+      }
+
+      els.themeToggle.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+        els.themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`);
+        els.themeToggle.innerHTML = theme === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      });
+
+      els.startTourBtn.addEventListener('click', () => openModule(0));
+      els.resumeBtn.addEventListener('click', () => openModule(state.current));
+      els.openFirstBtn.addEventListener('click', () => openModule(0));
+      els.resetBtn.addEventListener('click', () => {
+        state.current = 0;
+        state.unlocked = 1;
+        state.completed = new Set();
+        openModule(0, false);
+      });
+
+      renderRoadmap();
+      renderModules();
+      updateProgress();
+      bindDynamicEvents();
+    })();
+  </script>
+</body>
+</html>
